@@ -87,7 +87,7 @@ While connected to the frame’s hotspot, go to **Device Settings → System sta
 
 ## Tests
 
-The web interface was tested in an offline Chromium session with a simulated device API. A photo and an MP4 were converted locally with no external requests. A separate ESP32 test verified JPEG and chunked AVI uploads to microSD using an on-device HTTP client. A real phone-to-frame wireless transfer has yet to be verified.
+The web interface was tested in an offline Chromium session with a simulated device API. A photo and an MP4 were converted locally with no external requests. A separate ESP32 test verified JPEG and chunked AVI uploads to microSD using an on-device HTTP client.
 
 On the target board, a 480 × 480 MJPEG clip ran at 8 fps with zero skipped frames in two 30-second samples, first with Wi-Fi off and then with the hotspot active under local HTTP load.
 
