@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Framini — Smart Photo &amp; Video Micro-Frame</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="masthead">
+        <div class="brand-group">
+          <div class="brand-logo-wrap">
+            <svg class="brand-logo-svg" width="38" height="38" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="3" y="3" width="30" height="30" rx="7" stroke="var(--acid)" stroke-width="2.5" fill="rgba(213,255,63,0.06)"/>
+              <rect x="7.5" y="7.5" width="21" height="21" rx="4" stroke="var(--line)" stroke-width="1.5"/>
+              <polygon points="14,12 24,18 14,24" fill="var(--acid)"/>
+              <circle cx="27" cy="9" r="2" fill="var(--acid)"/>
+            </svg>
+            <div>
+              <p class="eyebrow">SMART PHOTO &amp; VIDEO MICRO-FRAME</p>
+              <h1>FRAM<span>INI</span></h1>
+            </div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="time-badge" id="mastheadTimeBadge" title="Device Local Time & Timezone">
+            <span class="time-dot"></span>
+            <span id="mastheadTime">--:--</span>
+            <span class="time-tz" id="mastheadTz">UTC</span>
+          </div>
+          <div class="connection" aria-label="Connection target">
+            <span class="signal" id="connectionSignal" aria-hidden="true"></span>
+            <div class="connection-details"><strong>DIRECT LINK</strong><small id="hostLabel">local device</small></div>
+            <span class="connection-mobile-label">local device</span>
+          </div>
+          <div class="storage-badge" id="storageBadge" title="SD Card Storage Capacity" hidden>
+            <div class="storage-info">
+              <span>SD Storage</span>
+              <strong id="storageText">—</strong>
+            </div>
+            <div class="storage-meter"><span id="storageMeterFill"></span></div>
+          </div>
+        </div>
+      </header>
+
+      <nav class="tab-bar" role="tablist" aria-label="Device web interface">
+        <button class="tab-button is-active" id="libraryTab" type="button" role="tab" aria-controls="libraryPanel" aria-selected="true" tabindex="0">
+          <span class="tab-icon">📁</span> Media Library
+        </button>
+        <button class="tab-button" id="uploadTab" type="button" role="tab" aria-controls="uploadPanel" aria-selected="false" tabindex="-1">
+          <span class="tab-icon">⬆</span> Upload &amp; Convert
+        </button>
+        <button class="tab-button" id="settingsTab" type="button" role="tab" aria-controls="settingsPanel" aria-selected="false" tabindex="-1">
+          <span class="tab-icon">⚙</span> Device Settings
+        </button>
+      </nav>
+
+      <main>
+        <noscript><p class="settings-notice" data-state="error">Enable JavaScript in your browser to use Framini's media and settings tools.</p></noscript>
+        <!-- TAB 1: MEDIA LIBRARY -->
+        <div class="tab-panel" id="libraryPanel" role="tabpanel" aria-labelledby="libraryTab">
+          <div class="library-gate" id="libraryGate" role="status" aria-live="polite">
+            <span class="gate-mark" aria-hidden="true">//</span>
+            <div><strong class="gate-title">Loading device interface</strong><p class="gate-copy">If this message remains, reload the page or reconnect to the device's local network.</p></div>
+            <button class="quiet media-reload" type="button">Reload interface</button>
+          </div>
+
+          <div id="libraryContent" hidden>
+            <section class="library-section" aria-labelledby="libraryHeading">
+              <div class="section-title">
+                <div><p class="eyebrow">SD CARD / VIDEOS</p><h2 id="libraryHeading">Media on this device</h2></div>
+                <div class="library-header-actions">
+                  <button class="quiet" id="refreshButton" type="button">Refresh</button>
+                </div>
+              </div>
+
+              <div class="series-bar" id="seriesBar">
+                <div class="series-bar-header">
+                  <span class="series-bar-label">Collage Series / Playlists</span>
+                  <button class="create-series-btn" id="newSeriesBtn" type="button"><span>+</span> New series</button>
+                </div>
+                <div class="series-pills" id="seriesPills">
+                  <button class="series-pill is-active" type="button" data-series-id="all">
+                    <span class="series-icon">📂</span>
+                    <span class="series-name">All Media</span>
+                    <span class="series-count" id="seriesAllCount">(0)</span>
+                  </button>
+                </div>
+                <div class="active-series-banner" id="activeSeriesBanner" hidden>
+                  <div class="active-series-info">
+                    <span class="active-series-tag">ACTIVE SERIES</span>
+                    <strong id="activeSeriesTitle">Series Name</strong>
+                    <span class="active-series-meta" id="activeSeriesMeta">(0 files)</span>
+                  </div>
+                  <div class="active-series-actions">
+                    <button type="button" class="primary small" id="playActiveSeriesBtn" style="padding:0 10px;font-size:10px;height:30px;"><span>▶</span> Play this series</button>
+                    <button type="button" class="quiet small" id="selectAllSeriesBtn" style="font-size:9px;padding:4px 8px;">Select all</button>
+                    <button type="button" class="quiet small" id="editActiveSeriesBtn" style="font-size:9px;padding:4px 8px;">Edit</button>
+                    <button type="button" class="quiet small" id="exitSeriesBtn" style="font-size:9px;padding:4px 8px;" title="Return to all media">✕ Exit series</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="library-filter-bar">
+                <div class="search-box">
+                  <input id="searchInput" type="search" placeholder="Search filenames…" autocomplete="off">
+                </div>
+                <div class="filter-pills" role="group" aria-label="Media category filter">
+                  <button class="filter-pill active" id="filterAll" type="button" data-filter="all">All (<span id="countAll">0</span>)</button>
+                  <button class="filter-pill" id="filterVideos" type="button" data-filter="videos">Videos (<span id="countVideos">0</span>)</button>
+                  <button class="filter-pill" id="filterPhotos" type="button" data-filter="photos">Photos (<span id="countPhotos">0</span>)</button>
+                </div>
+              </div>
+
+              <div class="bulk-toolbar" id="bulkToolbar" hidden>
+                <label class="bulk-select-label">
+                  <input id="selectAllCheckbox" type="checkbox">
+                  <span>Select all (<span id="selectedCount">0</span> selected)</span>
+                </label>
+                <div class="bulk-actions-group">
+                  <button class="secondary-button small" id="playSelectedBtn" type="button" disabled>▶ Play selected</button>
+                  <button class="secondary-button small" id="createSeriesFromSelectionBtn" type="button" disabled>📁 Save as series</button>
+                  <button class="danger-button small" id="deleteBatchButton" type="button" disabled>Delete selected</button>
+                </div>
+              </div>
+
+              <p class="library-state" id="libraryState" aria-live="polite">Reading device catalog…</p>
+              <ul class="video-list" id="videoList"></ul>
+            </section>
+          </div>
+        </div>
+
+        <!-- TAB 2: UPLOAD & CONVERT -->
+        <div class="tab-panel" id="uploadPanel" role="tabpanel" aria-labelledby="uploadTab" hidden>
+          <section class="upload-section" aria-labelledby="uploadHeading">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">INGEST + CONFORM</p>
+                <h2 id="uploadHeading">Upload &amp; Prepare Media</h2>
+              </div>
+              <div class="spec-chip">480² / 8 FPS / MJPEG AVI</div>
+            </div>
+
+            <div class="library-gate" id="uploadGate" role="status" aria-live="polite">
+              <span class="gate-mark" aria-hidden="true">//</span>
+              <div><strong class="gate-title">Checking SD card</strong><p class="gate-copy">Reading the device state before enabling uploads.</p></div>
+              <button class="quiet media-reload" type="button" hidden>Reload interface</button>
+            </div>
+
+            <form id="uploadForm" novalidate hidden>
+              <label class="drop-zone" id="dropZone">
+                <input id="videoInput" type="file" accept="video/*,image/*,.heic,.heif,.webp,.avif,.gif,.bmp,.tif,.tiff" multiple required disabled>
+                <span class="drop-icon" aria-hidden="true">↳</span>
+                <span class="drop-copy"><strong id="filePrompt">Choose videos or photos (multi-file supported)</strong><small id="fileMeta">Drag &amp; drop files here · Batch queue will process sequentially</small></span>
+                <span class="browse">Browse</span>
+              </label>
+
+              <fieldset class="setting-control segment-fieldset">
+                <legend>Aspect fit mode</legend>
+                <div class="segmented-control two-up">
+                  <input id="fitCover" type="radio" name="fitMode" value="cover" checked><label for="fitCover">Cover (Center Crop 480²)</label>
+                  <input id="fitContain" type="radio" name="fitMode" value="contain"><label for="fitContain">Contain (Letterbox Fit)</label>
+                </div>
+              </fieldset>
+
+              <label class="field single-name-field" id="nameField">
+                <span>Target filename</span>
+                <input id="filenameInput" name="filename" type="text" maxlength="96" placeholder="Auto-filled from filename" autocomplete="off">
+                <small>Auto-formatted without unsafe characters.</small>
+              </label>
+
+              <button class="primary" id="startButton" type="submit" disabled>
+                <span>Transcode &amp; upload</span><span aria-hidden="true">→</span>
+              </button>
+            </form>
+
+            <div class="process-panel" id="processPanel" hidden aria-live="polite">
+              <div class="process-head">
+                <span id="phaseLabel">Ready</span>
+                <span class="queue-counter" id="queueCounter" hidden>Queue: 1 / 1</span>
+                <strong id="percentLabel">0%</strong>
+              </div>
+              <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="meterFill"></span></div>
+              <p id="statusMessage">Waiting for source.</p>
+              <dl class="telemetry">
+                <div><dt>Quantizer</dt><dd id="quantizerValue">—</dd></div>
+                <div><dt>Frames</dt><dd id="frameCountValue">—</dd></div>
+                <div><dt>Avg / Total</dt><dd id="outputSizeValue">—</dd></div>
+                <div><dt>SHA-256</dt><dd id="hashValue">—</dd></div>
+              </dl>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: DEVICE SETTINGS -->
+        <div class="tab-panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
+          <div class="settings-notice" id="settingsNotice" role="status" aria-live="polite">Connecting to device settings…</div>
+
+          <section aria-labelledby="displayHeading">
+            <div class="section-title">
+              <div><p class="eyebrow">DISPLAY OUTPUT</p><h2 id="displayHeading">Display settings</h2></div>
+              <div class="spec-chip">LIVE / PERSISTED</div>
+            </div>
+
+            <div class="control-stack">
+                <div class="setting-control brightness-control">
+                  <div class="control-heading">
+                    <div><span class="control-label">Brightness</span><small>Live panel intensity</small></div>
+                    <output id="brightnessValue" for="brightnessInput">—</output>
+                  </div>
+                  <input class="range-control" id="brightnessInput" type="range" min="0" max="100" value="50" disabled>
+                  <div class="range-scale" aria-hidden="true"><span>00</span><span>100</span></div>
+                </div>
+
+                <div class="setting-control image-duration-control">
+                  <div class="control-heading">
+                    <div><span class="control-label">Image duration</span><small>Seconds each still image remains visible</small></div>
+                    <output id="imageDurationValue" for="imageDurationInput">—</output>
+                  </div>
+                  <input class="range-control" id="imageDurationInput" type="range" min="1" max="60" value="5" disabled>
+                  <div class="range-scale" aria-hidden="true"><span>1</span><span>60</span></div>
+                </div>
+
+                <div class="setting-control sleep-timeout-control">
+                  <div class="control-heading">
+                    <div><span class="control-label">Display sleep timer</span><small>Auto-turn off screen when idle to save power & protect AMOLED</small></div>
+                  </div>
+                  <div class="theme-preset-pills" id="sleepTimeoutPills" role="group" aria-label="Display sleep timer options">
+                    <button type="button" class="preset-pill sleep-pill active" data-minutes="0">Never (Always On)</button>
+                    <button type="button" class="preset-pill sleep-pill" data-minutes="1">1 min</button>
+                    <button type="button" class="preset-pill sleep-pill" data-minutes="5">5 min</button>
+                    <button type="button" class="preset-pill sleep-pill" data-minutes="15">15 min</button>
+                    <button type="button" class="preset-pill sleep-pill" data-minutes="30">30 min</button>
+                    <button type="button" class="preset-pill sleep-pill" data-minutes="60">1 hour</button>
+                  </div>
+                </div>
+
+                <div class="setting-control night-mode-card" id="nightModeSection">
+                  <div class="night-card-header">
+                    <div class="night-title-group">
+                      <div class="night-icon-badge" aria-hidden="true">🌙</div>
+                      <div>
+                        <div class="night-title-row">
+                          <span class="control-label">Night Mode & Dimming Schedule</span>
+                          <span class="night-active-pill" id="nightActiveStatus">☀️ Daytime</span>
+                        </div>
+                        <small id="nightScheduleDescription">Automatically lowers screen brightness during sleep hours to prevent room glare</small>
+                      </div>
+                    </div>
+                    <label class="toggle-switch" aria-label="Toggle night mode schedule">
+                      <input id="nightModeToggle" type="checkbox">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="night-mode-body" id="nightModeBody">
+                    <!-- Schedule Presets -->
+                    <div class="night-presets-bar">
+                      <span class="night-sublabel">Schedule Presets</span>
+                      <div class="night-preset-pills" role="group" aria-label="Night mode schedule presets">
+                        <button type="button" class="preset-pill night-preset-pill" data-start="22" data-end="7">🌙 10 PM – 7 AM</button>
+                        <button type="button" class="preset-pill night-preset-pill" data-start="23" data-end="8">🌙 11 PM – 8 AM</button>
+                        <button type="button" class="preset-pill night-preset-pill" data-start="0" data-end="7">🌙 12 AM – 7 AM</button>
+                        <button type="button" class="preset-pill night-preset-pill" data-start="21" data-end="6">🌙 9 PM – 6 AM</button>
+                      </div>
+                    </div>
+
+                    <!-- Visual 24-Hour Timeline Bar -->
+                    <div class="night-timeline-wrap">
+                      <div class="night-timeline-header">
+                        <span class="night-sublabel">24-Hour Schedule Cycle</span>
+                        <span class="night-timeline-summary" id="nightTimelineSummary">Active: 10:00 PM → 07:00 AM (9 hours)</span>
+                      </div>
+                      <div class="night-timeline-track" id="nightTimelineTrack" aria-hidden="true"></div>
+                      <div class="night-timeline-legend">
+                        <span>12 AM</span>
+                        <span>6 AM</span>
+                        <span>12 PM</span>
+                        <span>6 PM</span>
+                        <span>11 PM</span>
+                      </div>
+                    </div>
+
+                    <!-- Dual Time Pickers -->
+                    <div class="night-time-cards">
+                      <div class="night-time-card">
+                        <div class="time-card-head">
+                          <span class="time-card-icon">🌙</span>
+                          <div>
+                            <strong class="time-card-title">Bedtime (Dim)</strong>
+                            <small>Start dimming screen</small>
+                          </div>
+                        </div>
+                        <div class="time-select-wrap">
+                          <select id="nightStartHour" class="time-select custom-select" aria-label="Night mode start hour"></select>
+                        </div>
+                      </div>
+
+                      <div class="night-time-card">
+                        <div class="time-card-head">
+                          <span class="time-card-icon">☀️</span>
+                          <div>
+                            <strong class="time-card-title">Wakeup (Restore)</strong>
+                            <small>Return to daytime level</small>
+                          </div>
+                        </div>
+                        <div class="time-select-wrap">
+                          <select id="nightEndHour" class="time-select custom-select" aria-label="Night mode end hour"></select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Night Brightness Slider -->
+                    <div class="night-brightness-card">
+                      <div class="control-heading">
+                        <div>
+                          <span class="control-label">Nighttime Brightness</span>
+                          <small>Dimmed level active during scheduled sleep window</small>
+                        </div>
+                        <output id="nightBrightnessValue" for="nightBrightnessInput">10%</output>
+                      </div>
+                      <input class="range-control" id="nightBrightnessInput" type="range" min="0" max="50" value="10">
+                      <div class="night-level-guide">
+                        <span>0% (Screen Off)</span>
+                        <span class="guide-recommended">★ 10% (Nightstand Glow)</span>
+                        <span>50% (Half Power)</span>
+                      </div>
+                    </div>
+
+                    <!-- Clock & Timezone Sync Row -->
+                    <div class="night-clock-footer">
+                      <div class="clock-sync-info">
+                        <span class="sync-beacon"></span>
+                        <span id="deviceClockText">Clock: Synced with device</span>
+                      </div>
+                      <button type="button" class="sync-time-button" id="syncTimeBtn" title="Re-sync device clock and timezone with this browser">
+                        <span>↻</span> Sync Browser Time
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="setting-control theme-presets-control">
+                  <div class="control-heading">
+                    <div><span class="control-label">Quick theme palettes</span><small>1-Click curated color harmonies</small></div>
+                  </div>
+                  <div class="theme-preset-pills">
+                    <button type="button" class="preset-pill" data-accent="D5FF3F" data-text="E8E5D5" data-dim="999B91"><span class="swatch-dot" style="background:#D5FF3F"></span>Cyber Acid</button>
+                    <button type="button" class="preset-pill" data-accent="00F0FF" data-text="FFFFFF" data-dim="7A8B99"><span class="swatch-dot" style="background:#00F0FF"></span>Tokyo Neon</button>
+                    <button type="button" class="preset-pill" data-accent="FF5E3A" data-text="FCEEE9" data-dim="A3857C"><span class="swatch-dot" style="background:#FF5E3A"></span>Sunset Amber</button>
+                    <button type="button" class="preset-pill" data-accent="10B981" data-text="ECFDF5" data-dim="6EE7B7"><span class="swatch-dot" style="background:#10B981"></span>Emerald Slate</button>
+                    <button type="button" class="preset-pill" data-accent="E97777" data-text="FFFFFF" data-dim="C0169B"><span class="swatch-dot" style="background:#E97777"></span>Rose Berry</button>
+                    <button type="button" class="preset-pill" data-accent="E0E0E0" data-text="FFFFFF" data-dim="808080"><span class="swatch-dot" style="background:#E0E0E0"></span>Monochrome</button>
+                  </div>
+                  <div class="custom-themes-header">
+                    <span class="control-label">My custom themes</span>
+                    <button type="button" class="save-custom-theme-btn" id="saveCustomThemeBtn"><span>+</span> Save current colors</button>
+                  </div>
+                  <div class="theme-preset-pills" id="customThemePills">
+                    <span class="empty-custom-themes">No custom themes saved yet. Customize colors below and click save.</span>
+                  </div>
+                </div>
+
+                <fieldset class="theme-controls" id="themeControls" disabled>
+                  <legend>Custom Theme colors // RGB HEX</legend>
+                  <label class="field color-field" data-role="accent">
+                    <span>Accent</span>
+                    <span class="color-entry">
+                      <span class="hex-prefix" aria-hidden="true">#</span>
+                      <input id="accentHex" class="hex-input" type="text" value="D5FF3F" inputmode="text" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Accent color hex value">
+                      <span class="color-swatch" id="accentSwatch" aria-hidden="true"><input id="accentPicker" type="color" value="#d5ff3f" tabindex="-1" aria-label="Choose accent color"></span>
+                    </span>
+                    <small>Primary highlights and active states</small>
+                  </label>
+                  <label class="field color-field" data-role="text">
+                    <span>Text</span>
+                    <span class="color-entry">
+                      <span class="hex-prefix" aria-hidden="true">#</span>
+                      <input id="textHex" class="hex-input" type="text" value="E8E5D5" inputmode="text" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Text color hex value">
+                      <span class="color-swatch" id="textSwatch" aria-hidden="true"><input id="textPicker" type="color" value="#e8e5d5" tabindex="-1" aria-label="Choose text color"></span>
+                    </span>
+                    <small>Primary interface copy</small>
+                  </label>
+                  <label class="field color-field" data-role="dim">
+                    <span>Dim</span>
+                    <span class="color-entry">
+                      <span class="hex-prefix" aria-hidden="true">#</span>
+                      <input id="dimHex" class="hex-input" type="text" value="999B91" inputmode="text" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Dim color hex value">
+                      <span class="color-swatch" id="dimSwatch" aria-hidden="true"><input id="dimPicker" type="color" value="#999b91" tabindex="-1" aria-label="Choose dim color"></span>
+                    </span>
+                    <small>Secondary labels and metadata</small>
+                  </label>
+                </fieldset>
+              </div>
+          </section>
+
+          <section aria-labelledby="behaviorHeading">
+            <div class="section-title">
+              <div><p class="eyebrow">ORDER + MODES</p><h2 id="behaviorHeading">Playback behavior</h2></div>
+              <div class="spec-chip">PLAYLIST LOGIC</div>
+            </div>
+
+            <div class="behavior-grid">
+              <fieldset class="setting-control segment-fieldset" id="playModeControl" disabled>
+                <legend>Play mode</legend>
+                <div class="segmented-control">
+                  <input id="modeSequential" type="radio" name="playMode" value="sequential"><label for="modeSequential">Sequential</label>
+                  <input id="modeShuffle" type="radio" name="playMode" value="shuffle"><label for="modeShuffle">Shuffle</label>
+                  <input id="modeLoopOne" type="radio" name="playMode" value="loop_one"><label for="modeLoopOne">Loop One</label>
+                </div>
+              </fieldset>
+
+              <fieldset class="setting-control segment-fieldset" id="sortControl" disabled>
+                <legend>Sort order</legend>
+                <div class="segmented-control two-up">
+                  <input id="sortAscending" type="radio" name="sortOrder" value="ascending"><label for="sortAscending">Ascending</label>
+                  <input id="sortDescending" type="radio" name="sortOrder" value="descending"><label for="sortDescending">Descending</label>
+                </div>
+              </fieldset>
+
+              <fieldset class="setting-control segment-fieldset full-width" id="transitionControl" disabled>
+                <legend>Transition effect</legend>
+                <div class="segmented-control transition-grid">
+                  <input id="transSlide" type="radio" name="transitionEffect" value="slide"><label for="transSlide">Slide H</label>
+                  <input id="transVSlide" type="radio" name="transitionEffect" value="vslide"><label for="transVSlide">Slide V</label>
+                  <input id="transCrossfade" type="radio" name="transitionEffect" value="crossfade"><label for="transCrossfade">Crossfade</label>
+                  <input id="transFade" type="radio" name="transitionEffect" value="fade_black"><label for="transFade">Fade</label>
+                  <input id="transCircle" type="radio" name="transitionEffect" value="circle_wipe"><label for="transCircle">Iris Wipe</label>
+                  <input id="transCurtain" type="radio" name="transitionEffect" value="curtain"><label for="transCurtain">Curtain</label>
+                  <input id="transRandom" type="radio" name="transitionEffect" value="random"><label for="transRandom">Random</label>
+                  <input id="transCut" type="radio" name="transitionEffect" value="cut"><label for="transCut">Cut</label>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <section aria-labelledby="systemHeading">
+            <div class="section-title">
+              <div><p class="eyebrow">SYSTEM &amp; NVS</p><h2 id="systemHeading">System state</h2></div>
+              <div class="spec-chip">LOCAL DEVICE</div>
+            </div>
+
+            <div class="system-panel">
+              <dl class="telemetry">
+                <div><dt>Firmware</dt><dd id="firmwareValue">—</dd></div>
+                <div><dt>SD card</dt><dd id="sdStatusValue">—</dd></div>
+                <div><dt>Media count</dt><dd id="videoCountValue">—</dd></div>
+                <div><dt>NVS State</dt><dd id="nvsStatusValue">OK</dd></div>
+              </dl>
+
+
+              <div id="networkPanel" class="network-form" hidden>
+                <strong>Saved Wi-Fi networks</strong>
+                <p>Enter a 2.4 GHz network here on the private hotspot. Framini tries saved networks next time you open Web upload. Up to five can be saved.</p>
+                <label>Network name<input id="networkName" autocomplete="off" maxlength="32" autocapitalize="none"></label>
+                <label>Password<input type="password" id="networkPass" autocomplete="new-password" maxlength="64"></label>
+                <div><button class="secondary-button" type="button" id="saveNetwork">Save network</button>
+                <button type="button" class="quiet" id="removeNetwork">Forget by name</button>
+                <button type="button" class="danger-button" id="forgetAllNetworks">Forget all networks</button></div>
+                <small role="status" id="networkResult"></small>
+              </div>
+              <div class="reset-row">
+                <div><strong>Reset preferences</strong><small>Restore default brightness, themes, and playback modes. Media and saved networks stay.</small></div>
+                <button class="danger-button" id="resetButton" type="button" disabled>Reset to defaults</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Sticky Floating Mini-Player Remote Bar -->
+      <aside class="mini-player" id="miniPlayer" aria-label="Device remote playback controller">
+        <div class="mini-player-body">
+          <div class="mini-player-track">
+            <span class="track-icon" id="miniPlayerIcon">🎬</span>
+            <div class="track-info">
+              <span class="track-status" id="miniPlayerStatus">IDLE</span>
+              <strong class="track-title" id="miniPlayerTitle">No media playing</strong>
+            </div>
+          </div>
+          <div class="mini-player-controls">
+            <button class="player-btn" id="playerPrevBtn" type="button" title="Previous Track">⏮</button>
+            <button class="player-btn primary-btn" id="playerStopBtn" type="button" title="Stop Playback">⏹</button>
+            <button class="player-btn" id="playerNextBtn" type="button" title="Next Track">⏭</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Rename Dialog Modal -->
+      <dialog class="modal-dialog" id="renameDialog">
+        <form method="dialog" id="renameForm">
+          <h3>Rename Media</h3>
+          <p id="renameFromLabel" class="rename-desc">Enter new name for file:</p>
+          <label class="field">
+            <span>New name (without extension)</span>
+            <input id="renameInput" type="text" maxlength="80" autocomplete="off" required>
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="quiet" id="renameCancelBtn">Cancel</button>
+            <button type="submit" class="primary" id="renameConfirmBtn">Save changes</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Series Dialog Modal -->
+      <dialog class="modal-dialog" id="seriesDialog">
+        <form method="dialog" id="seriesForm">
+          <h3 id="seriesDialogTitle">New Collage Series</h3>
+          <p class="rename-desc">Group your photos and videos into a custom series that plays together on device.</p>
+          <label class="field">
+            <span>Series Name</span>
+            <input id="seriesNameInput" type="text" maxlength="40" placeholder="e.g. Summer Vacation, Artwork" autocomplete="off" required>
+          </label>
+          <div class="series-items-list-container">
+            <span class="control-label">Series Files (<span id="seriesModalItemCount">0</span>)</span>
+            <ul class="series-modal-items" id="seriesModalItems"></ul>
+          </div>
+          <div class="series-picker-container">
+            <div class="series-picker-header">
+              <span class="picker-title">Add from Library</span>
+              <button type="button" class="quiet small" id="seriesPickerAddAllBtn" style="font-size:9px;padding:2px 6px;">+ Add all visible</button>
+            </div>
+            <input id="seriesPickerSearch" class="series-picker-search" type="search" placeholder="Search library to add files…" autocomplete="off">
+            <ul class="series-picker-items" id="seriesPickerItems"></ul>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="danger-button small" id="seriesDeleteBtn" style="margin-right:auto;display:none">Delete series</button>
+            <button type="button" class="quiet" id="seriesCancelBtn">Cancel</button>
+            <button type="submit" class="primary" id="seriesSaveBtn">Save series</button>
+          </div>
+        </form>
+      </dialog>
+
+      <footer>
+        <span>ESP32-S3 // 480x480 CO5300 AMOLED</span>
+        <span>Local Direct Wi-Fi // Zero Cloud Dependency</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./settings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "esp32-video-local-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:embedded": "node scripts/build-embedded.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "python3 scripts/test-ui.py",
+    "serve": "npx --yes serve dist"
+  }
+}

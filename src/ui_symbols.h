@@ -1,0 +1,20 @@
+#pragma once
+
+// These symbols live in lv_ui_24, lv_ui_20, and the icons-only lv_ui_icons_32.
+#define UI_SYM_PLAY      "\xEE\x80\xB7"
+#define UI_SYM_SHUFFLE   "\xEE\x81\x83"
+#define UI_SYM_LOOP      "\xEE\x81\x81"
+#define UI_SYM_LIST      "\xEE\x89\x81"
+#define UI_SYM_SETTINGS  "\xEE\xA2\xB8"
+#define UI_SYM_LEFT      "\xEE\x90\x88"
+#define UI_SYM_RIGHT     "\xEE\x90\x89"
+#define UI_SYM_REFRESH   "\xEE\x97\x95"
+#define UI_SYM_WARNING   "\xEE\x80\x82"
+#define UI_SYM_EYE       "\xEE\x90\x97"
+#define UI_SYM_THEME     "\xEE\x8E\xB7"
+#define UI_SYM_FOLDER    "\xEE\x8B\x87"
+#define UI_SYM_FILE      "\xEE\x9A\x83"
+#define UI_SYM_OK        "\xEE\x97\x8A"
+#define UI_SYM_BATTERY          "\xEE\x86\xA4"
+#define UI_SYM_BATTERY_CHARGING "\xEE\x86\xA3"
+#define UI_SYM_BATTERY_ALERT    "\xEE\x86\x9C"

@@ -1,0 +1,17 @@
+.pio/
+.vscode/
+.idea/
+.DS_Store
+__pycache__/
+*.pyc
+*.elf
+*.map
+*.bin
+*.log
+*.bak
+*.part
+.env*
+output/
+dist/
+**/library.json
+**/secrets.*
